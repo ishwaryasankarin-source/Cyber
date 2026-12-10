@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard SOC | Security & Threat Analyzer</title>
+    <style>
+        :root {
+            --bg-dark: #0a0e17;
+            --card-bg: #111827;
+            --border: #1f2937;
+            --accent: #00f0ff;
+            --accent-hover: #00c8d6;
+            --danger: #ff3b5c;
+            --warning: #ffb020;
+            --success: #00e676;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: rgba(0, 230, 118, 0.1);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 850px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        p.subtitle {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            background: #070a11;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 12px 15px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-family: 'Courier New', Courier, monospace;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            border-color: var(--accent);
+        }
+
+        textarea {
+            height: 110px;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: var(--accent);
+            color: #05080f;
+            font-weight: 700;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        button:hover {
+            background: var(--accent-hover);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results-box {
+            background: #070a11;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 15px;
+            min-height: 220px;
+            font-size: 0.9rem;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #161e2e;
+        }
+
+        .metric-row:last-child { border-bottom: none; }
+
+        .tag {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.78rem;
+            font-weight: bold;
+        }
+
+        .tag-safe { background: rgba(0, 230, 118, 0.15); color: var(--success); }
+        .tag-warn { background: rgba(255, 176, 32, 0.15); color: var(--warning); }
+        .tag-danger { background: rgba(255, 59, 92, 0.15); color: var(--danger); }
+
+        .risk-meter {
+            margin: 15px 0;
+            background: #1f2937;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .risk-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease, background 0.5s ease;
+        }
+
+        .header-list {
+            margin-top: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.82rem;
+        }
+
+        .header-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+        }
+
+        .sample-btns {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .sample-btn {
+            background: #1f2937;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            padding: 5px 10px;
+            font-weight: normal;
+        }
+
+        .sample-btn:hover {
+            background: #374151;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="logo">🛡️ CYBERGUARD // SOC CONSOLE</div>
+        <div class="status-badge" id="backend-status">● API READY</div>
+    </header>
+
+    <div class="grid">
+        <!-- Module 1: Domain & Security Header Scanner -->
+        <div class="card">
+            <h2>1. Domain & HTTP Security Audit</h2>
+            <p class="subtitle">Analyze target SSL/TLS validity, IP resolution, and defensive HTTP headers.</p>
+            
+            <div class="input-group">
+                <input type="text" id="url-input" placeholder="e.g., example.com or https://github.com" value="github.com">
+                <button id="scan-btn" onclick="scanURL()">Scan Target</button>
+            </div>
+
+            <div class="results-box" id="url-results">
+                <span style="color: var(--text-muted);">Enter a domain above and click "Scan Target" to begin reconnaissance...</span>
+            </div>
+        </div>
+
+        <!-- Module 2: Payload & Signature Inspector -->
+        <div class="card">
+            <h2>2. WAF Payload Threat Inspector</h2>
+            <p class="subtitle">Test input strings against regex signatures for SQLi, XSS, and Command Injection.</p>
+
+            <div class="sample-btns">
+                <button class="sample-btn" onclick="loadSample('sqli')">Sample SQLi</button>
+                <button class="sample-btn" onclick="loadSample('xss')">Sample XSS</button>
+                <button class="sample-btn" onclick="loadSample('cmd')">Sample Cmd Inj</button>
+                <button class="sample-btn" onclick="loadSample('clean')">Sample Safe Input</button>
+            </div>
+
+            <textarea id="payload-input" placeholder="Paste HTTP request parameter, query string, or raw input here..."></textarea>
+            <button id="payload-btn" onclick="analyzePayload()" style="width: 100%; margin-bottom: 20px;">Inspect Payload</button>
+
+            <div class="results-box" id="payload-results">
+                <span style="color: var(--text-muted);">Awaiting payload submission...</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = "http://127.0.0.1:5000/api";
+
+    async function scanURL() {
+        const urlInput = document.getElementById('url-input').value.trim();
+        const resultsDiv = document.getElementById('url-results');
+        const btn = document.getElementById('scan-btn');
+
+        if (!urlInput) return;
+
+        btn.disabled = true;
+        btn.innerText = "Scanning...";
+        resultsDiv.innerHTML = `<span style="color: var(--accent);">Running DNS, SSL & Header probes on ${urlInput}...</span>`;
+
+        try {
+            const response = await fetch(`${API_BASE}/scan-url`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: urlInput })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                resultsDiv.innerHTML = `<span style="color: var(--danger);">Error: ${data.error}</span>`;
+                return;
+            }
+
+            // Determine Risk Color
+            let riskColor = "var(--success)";
+            let riskLabel = "LOW RISK";
+            if (data.risk_score >= 60) {
+                riskColor = "var(--danger)";
+                riskLabel = "HIGH RISK";
+            } else if (data.risk_score >= 25) {
+                riskColor = "var(--warning)";
+                riskLabel = "MEDIUM RISK";
+            }
+
+            let headersHTML = '';
+            for (const [header, info] of Object.entries(data.headers)) {
+                const badge = info.present 
+                    ? `<span class="tag tag-safe">PRESENT</span>` 
+                    : `<span class="tag tag-danger">MISSING</span>`;
+                headersHTML += `
+                    <div class="header-item">
+                        <span>${header}</span>
+                        ${badge}
+                    </div>`;
+            }
+
+            resultsDiv.innerHTML = `
+                <div class="metric-row">
+                    <span>Target IP:</span>
+                    <strong>${data.ip_address}</strong>
+                </div>
+                <div class="metric-row">
+                    <span>SSL/TLS Status:</span>
+                    <span>${data.ssl.valid 
+                        ? `<span class="tag tag-safe">VALID (${data.ssl.expires_in_days}d left)</span>` 
+                        : `<span class="tag tag-danger">INVALID / NONE</span>`}
+                    </span>
+                </div>
+                <div class="metric-row">
+                    <span>Risk Exposure Score:</span>
+                    <strong style="color: ${riskColor}">${data.risk_score}/100 (${riskLabel})</strong>
+                </div>
+                <div class="risk-meter">
+                    <div class="risk-fill" style="width: ${data.risk_score}%; background: ${riskColor};"></div>
+                </div>
+                <div style="margin-top: 10px; font-weight: bold; color: var(--text-muted); font-size: 0.8rem;">SECURITY HEADERS AUDIT:</div>
+                <div class="header-list">${headersHTML}</div>
+            `;
+        } catch (err) {
+            resultsDiv.innerHTML = `<span style="color: var(--danger);">Connection failed. Make sure Python backend (app.py) is running on port 5000.</span>`;
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Scan Target";
+        }
+    }
+
+    async function analyzePayload() {
+        const payload = document.getElementById('payload-input').value;
+        const resultsDiv = document.getElementById('payload-results');
+        const btn = document.getElementById('payload-btn');
+
+        if (!payload.trim()) return;
+
+        btn.disabled = true;
+        btn.innerText = "Analyzing...";
+
+        try {
+            const response = await fetch(`${API_BASE}/analyze-payload`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ payload })
+            });
+
+            const data = await response.json();
+
+            if (data.status === "CLEAN") {
+                resultsDiv.innerHTML = `
+                    <div style="text-align: center; padding: 30px 10px;">
+                        <span class="tag tag-safe" style="font-size: 1rem; padding: 6px 14px;">✔ PAYLOAD CLEAN</span>
+                        <p style="margin-top: 12px; color: var(--text-muted);">No known SQLi, XSS, Path Traversal, or Command Injection signatures detected.</p>
+                    </div>
+                `;
+            } else {
+                let threatsHTML = data.threats.map(t => `
+                    <div style="background: rgba(255,59,92,0.1); border-left: 3px solid var(--danger); padding: 10px; margin-top: 10px; border-radius: 4px;">
+                        <strong style="color: var(--danger);">⚠ ${t.type}</strong>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); font-family: monospace; margin-top: 4px;">
+                            Matched Signature: ${escapeHTML(t.matched_pattern)}
+                        </div>
+                    </div>
+                `).join('');
+
+                resultsDiv.innerHTML = `
+                    <div class="metric-row">
+                        <span>Verdict:</span>
+                        <span class="tag tag-danger">MALICIOUS PAYLOAD (${data.threat_count} THREATS)</span>
+                    </div>
+                    ${threatsHTML}
+                `;
+            }
+        } catch (err) {
+            resultsDiv.innerHTML = `<span style="color: var(--danger);">Connection failed. Ensure app.py is running.</span>`;
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Inspect Payload";
+        }
+    }
+
+    function loadSample(type) {
+        const box = document.getElementById('payload-input');
+        const samples = {
+            sqli: "admin' OR 1=1 UNION SELECT username, password FROM users--",
+            xss: "<img src=x onerror=alert(document.cookie)>",
+            cmd: "127.0.0.1; cat /etc/passwd",
+            clean: "user_id=4920&theme=dark&page=dashboard"
+        };
+        box.value = samples[type];
+    }
+
+    function escapeHTML(str) {
+        return str.replace(/[&<>'"]/g, tag => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+        }[tag]));
+    }
+</script>
+
+</body>
+</html>
